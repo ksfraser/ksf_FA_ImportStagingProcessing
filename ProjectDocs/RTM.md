@@ -67,6 +67,38 @@
 | **FR-ISU-021-001** | `SourceConfig` value object | UC-ISU-002 | `src/Config/SourceConfig.php` | UT-ISU-021-001 | — | Covered |
 | **FR-ISU-021-002** | Carry GL/bank/payment values | UC-ISU-002 | `src/Config/SourceConfig.php` | UT-ISU-021-002 | — | Covered |
 | **FR-ISU-021-003** | Immutable fluent setters (`with*`) | UC-ISU-002 | `src/Config/SourceConfig.php` | UT-ISU-021-003 | — | Covered |
+| **FR-ISU-022-001** | Unified `staging_orders` table | UC-ISU-015 | `src/DAO/StagingOrderDAO.php`, `sql/install.sql` | UT-ISU-022-001 | — | Planned |
+| **FR-ISU-022-002** | Normalized common order fields | UC-ISU-015 | `src/Models/StagingOrder.php` | UT-ISU-022-002 | — | Planned |
+| **FR-ISU-022-003** | `source` column distinguishes origin | UC-ISU-015 | `src/Models/StagingOrder.php` | UT-ISU-022-003 | — | Planned |
+| **FR-ISU-022-004** | `fa_sales_order_no` links to FA sales order | UC-ISU-015 | `src/Models/StagingOrder.php` | UT-ISU-022-004 | — | Planned |
+| **FR-ISU-023-001** | Unified `staging_invoices` table | UC-ISU-016 | `src/DAO/StagingInvoiceDAO.php`, `sql/install.sql` | UT-ISU-023-001 | — | Planned |
+| **FR-ISU-023-002** | Normalized common invoice fields | UC-ISU-016 | `src/Models/StagingInvoice.php` | UT-ISU-023-002 | — | Planned |
+| **FR-ISU-023-003** | `source` column distinguishes origin | UC-ISU-016 | `src/Models/StagingInvoice.php` | UT-ISU-023-003 | — | Planned |
+| **FR-ISU-023-004** | `fa_invoice_no` links to FA sales invoice | UC-ISU-016 | `src/Models/StagingInvoice.php` | UT-ISU-023-004 | — | Planned |
+| **FR-ISU-024-001** | Unified `staging_products` table | UC-ISU-017 | `src/DAO/StagingProductDAO.php`, `sql/install.sql` | UT-ISU-024-001 | — | Planned |
+| **FR-ISU-024-002** | Normalized product fields (sku, name, category, price) | UC-ISU-017 | `src/Models/StagingProduct.php` | UT-ISU-024-002 | — | Planned |
+| **FR-ISU-024-003** | `source` column distinguishes origin | UC-ISU-017 | `src/Models/StagingProduct.php` | UT-ISU-024-003 | — | Planned |
+| **FR-ISU-024-004** | `fa_stock_id` links to FA stock_master | UC-ISU-017 | `src/Models/StagingProduct.php` | UT-ISU-024-004 | — | Planned |
+| **FR-ISU-025-001** | `staging_coupons` / `staging_discounts` table | UC-ISU-018 | `src/DAO/StagingCouponDAO.php`, `sql/install.sql` | UT-ISU-025-001 | — | Planned |
+| **FR-ISU-025-002** | Normalized coupon/discount fields | UC-ISU-018 | `src/Models/StagingCoupon.php` | UT-ISU-025-002 | — | Planned |
+| **FR-ISU-025-003** | `source` column distinguishes origin | UC-ISU-018 | `src/Models/StagingCoupon.php` | UT-ISU-025-003 | — | Planned |
+| **FR-ISU-026-001** | UI: debtor DDL `--unmatched--`, Match + Create buttons | UC-ISU-019 | `pages/customer_match.php` | UAT-ISU-026-001 | — | Planned |
+| **FR-ISU-026-002** | UI: "Match" and "Create" buttons for new customers | UC-ISU-019 | `pages/customer_match.php` | UAT-ISU-026-002 | — | Planned |
+| **FR-ISU-026-003** | UI: default DDL to matched debtor | UC-ISU-019 | `pages/customer_match.php` | UAT-ISU-026-003 | — | Planned |
+| **FR-ISU-026-004** | UI: only "Unmatch" button when already matched | UC-ISU-019 | `pages/customer_match.php` | UAT-ISU-026-004 | — | Planned |
+| **FR-ISU-026-005** | "Match" stores debtor mapping | UC-ISU-019 | `StagingCustomerDAO::setFaDebtorNo()` | UT-ISU-026-005 | — | Planned |
+| **FR-ISU-026-006** | "Create" creates FA debtor via CREATE_CUSTOMER | UC-ISU-019 | `StagingService::createDebtorFromStaged()` | IT-ISU-026-006 | — | Planned |
+| **FR-ISU-027-001** | UI: debtor/branch DDL `--unmatched--`, Match + Create | UC-ISU-020 | `pages/order_match.php`, `pages/invoice_match.php` | UAT-ISU-027-001 | — | Planned |
+| **FR-ISU-027-002** | UI: "Match" and "Create" buttons for orders/invoices | UC-ISU-020 | `pages/order_match.php`, `pages/invoice_match.php` | UAT-ISU-027-002 | — | Planned |
+| **FR-ISU-027-003** | UI: default DDL to matched FA order/invoice | UC-ISU-020 | `pages/order_match.php`, `pages/invoice_match.php` | UAT-ISU-027-003 | — | Planned |
+| **FR-ISU-027-004** | UI: only "Unmatch" button when already matched | UC-ISU-020 | `pages/order_match.php`, `pages/invoice_match.php` | UAT-ISU-027-004 | — | Planned |
+| **FR-ISU-027-005** | Match on customer/branch/line items/date/amount | UC-ISU-020 | `src/Services/MatchingService.php` | UT-ISU-027-005 | — | Planned |
+| **FR-ISU-027-006** | "Create" creates FA Sales Order / Sales Invoice | UC-ISU-020 | `ProcessingPipeline` | IT-ISU-027-006 | — | Planned |
+| **FR-ISU-028-001** | Pricebook configuration table | UC-ISU-021 | `src/DAO/StagingPricebookDAO.php`, `sql/install.sql` | UT-ISU-028-001 | — | Planned |
+| **FR-ISU-028-002** | Admin selects pricebooks to push (checkbox set) | UC-ISU-021 | `pages/admin.php` | UAT-ISU-028-002 | — | Planned |
+| **FR-ISU-028-003** | Default pricebook selection | UC-ISU-021 | `pages/admin.php` | UAT-ISU-028-003 | — | Planned |
+| **FR-ISU-028-004** | Square prices compared against selected pricebooks | UC-ISU-021 | `src/Services/PriceBookService.php` | UT-ISU-028-004 | — | Planned |
+
 
 ---
 
@@ -118,6 +150,13 @@
 | UC-ISU-012 | Audit Trail Review | Any staging/processing operation | FA Administrator | FR-ISU-016 |
 | UC-ISU-013 | Schema Upgrade | Module installation/update | System (automatic) | FR-ISU-017 |
 | UC-ISU-014 | Capability Discovery | External module queries ISU | Source Module | FR-ISU-018, FR-ISU-019, FR-ISU-020 |
+| UC-ISU-015 | Stage Order | Source module provides order data | Source Module | FR-ISU-022 |
+| UC-ISU-016 | Stage Invoice | Source module provides invoice data | Source Module | FR-ISU-023 |
+| UC-ISU-017 | Stage Product | Source module provides product data | Source Module | FR-ISU-024 |
+| UC-ISU-018 | Stage Coupon/Discount | Source module provides discount data | Source Module | FR-ISU-025 |
+| UC-ISU-019 | Match Customer | Customer staged, debtor mapping needed | FA Administrator | FR-ISU-026 |
+| UC-ISU-020 | Match Order/Invoice | Order/invoice staged, FA link needed | FA Administrator | FR-ISU-027 |
+| UC-ISU-021 | Configure Pricebook | Admin sets pricebook push selection | FA Administrator | FR-ISU-028 |
 
 ---
 
@@ -176,6 +215,27 @@
 | UT-ISU-021-001 | Unit | SourceConfig construction + getters | FR-ISU-021-001 |
 | UT-ISU-021-002 | Unit | SourceConfig GL/bank/payment values | FR-ISU-021-002 |
 | UT-ISU-021-003 | Unit | SourceConfig with* fluent setters | FR-ISU-021-003 |
+| UT-ISU-022-001 | Unit | StagingOrderDAO insert/find | FR-ISU-022-001 |
+| UT-ISU-022-002 | Unit | StagingOrder fields | FR-ISU-022-002 |
+| UT-ISU-022-003 | Unit | StagingOrder source field | FR-ISU-022-003 |
+| UT-ISU-022-004 | Unit | StagingOrder fa_sales_order_no field | FR-ISU-022-004 |
+| UT-ISU-023-001 | Unit | StagingInvoiceDAO insert/find | FR-ISU-023-001 |
+| UT-ISU-023-002 | Unit | StagingInvoice fields | FR-ISU-023-002 |
+| UT-ISU-023-003 | Unit | StagingInvoice source field | FR-ISU-023-003 |
+| UT-ISU-023-004 | Unit | StagingInvoice fa_invoice_no field | FR-ISU-023-004 |
+| UT-ISU-024-001 | Unit | StagingProductDAO insert/find | FR-ISU-024-001 |
+| UT-ISU-024-002 | Unit | StagingProduct fields | FR-ISU-024-002 |
+| UT-ISU-024-003 | Unit | StagingProduct source field | FR-ISU-024-003 |
+| UT-ISU-024-004 | Unit | StagingProduct fa_stock_id field | FR-ISU-024-004 |
+| UT-ISU-025-001 | Unit | StagingCouponDAO insert/find | FR-ISU-025-001 |
+| UT-ISU-025-002 | Unit | StagingCoupon fields | FR-ISU-025-002 |
+| UT-ISU-025-003 | Unit | StagingCoupon source field | FR-ISU-025-003 |
+| UT-ISU-026-005 | Unit | StagingCustomer setFaDebtorNo | FR-ISU-026-005 |
+| UT-ISU-027-005 | Unit | MatchingService order/invoice match score | FR-ISU-027-005 |
+| UT-ISU-028-001 | Unit | StagingPricebookDAO insert/find | FR-ISU-028-001 |
+| UT-ISU-028-004 | Unit | PriceBookService price comparison | FR-ISU-028-004 |
+| IT-ISU-026-006 | Integration | CREATE_CUSTOMER via hook_invoke_first | FR-ISU-026-006 |
+| IT-ISU-027-006 | Integration | Create FA Sales Order/Invoice from staged | FR-ISU-027-006 |
 | UT-NFR-ISU-006 | Unit | Exception hierarchy factory methods | NFR-ISU-006 |
 
 ---

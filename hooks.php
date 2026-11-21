@@ -252,6 +252,168 @@ class hooks_ksf_FA_ImportStagingProcessing extends hooks
         return $data['result'] ?? null;
     }
 
+    /**
+     * STAGE_ENTITY hook handler — stage orders, invoices, products, coupons.
+     *
+     * Receives a StagingDto by reference and replaces it with a response array:
+     *   ['success' => bool, 'stagingId' => int, 'error' => string|null]
+     *
+     * @param array $data DTO data (passed by reference, replaced with response)
+     * @param array|null $opts Hook options (source, entity_type)
+     * @return void
+     * @BABOK Related: FR-ISU-009-002 STAGE_ENTITY DTO responder
+     * @BABOK Related: FR-ISU-022-002, FR-ISU-023-002, FR-ISU-024-002, FR-ISU-025-002
+     */
+    public function stageEntity(&$data, $opts = null)
+    {
+        $source = $opts['source'] ?? $data['source'] ?? 'square';
+        $entityType = $opts['entity_type'] ?? $data['entity_type'] ?? 'order';
+
+        if (!function_exists('db_query')) {
+            $data['error'] = 'Database functions unavailable';
+            $data['success'] = false;
+            return;
+        }
+
+        $tablePrefix = defined('TB_PREF') ? TB_PREF : '0_';
+
+        try {
+            switch ($entityType) {
+                case 'order':
+                    $this->stageEntityOrder($data, $source, $tablePrefix);
+                    break;
+                case 'invoice':
+                    $this->stageEntityInvoice($data, $source, $tablePrefix);
+                    break;
+                case 'product':
+                    $this->stageEntityProduct($data, $source, $tablePrefix);
+                    break;
+                case 'coupon':
+                case 'discount':
+                    $this->stageEntityCoupon($data, $source, $tablePrefix);
+                    break;
+                default:
+                    $data['error'] = 'Unknown entity type: ' . $entityType;
+                    $data['success'] = false;
+                    return;
+            }
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
+        }
+    }
+
+    private function stageEntityOrder(&$data, string $source, string $tablePrefix): void
+    {
+        require_once dirname(__FILE__) . '/src/DAO/StagingOrderDAO.php';
+        require_once dirname(__FILE__) . '/src/Models/StagingOrder.php';
+
+        $dao = new \ksfraser\FrontAccounting\ImportStaging\DAO\StagingOrderDAO($tablePrefix, new \ksf_ModulesDAO());
+
+        $order = \ksfraser\FrontAccounting\ImportStaging\Models\StagingOrder::fromArray(
+            array_merge(['source' => $source], (array)$data)
+        );
+
+        $existing = $dao->findBySource($source, $order->getSourceOrderId());
+        if ($existing) {
+            $data['success'] = true;
+            $data['stagingId'] = $existing->getId();
+            $data['skipped'] = true;
+            return;
+        }
+
+        $id = $dao->insert($order);
+        $data['success'] = true;
+        $data['stagingId'] = $id;
+
+        $this->logStaging('order', $id, 'staged', $source);
+    }
+
+    private function stageEntityInvoice(&$data, string $source, string $tablePrefix): void
+    {
+        require_once dirname(__FILE__) . '/src/DAO/StagingInvoiceDAO.php';
+        require_once dirname(__FILE__) . '/src/Models/StagingInvoice.php';
+
+        $dao = new \ksfraser\FrontAccounting\ImportStaging\DAO\StagingInvoiceDAO($tablePrefix, new \ksf_ModulesDAO());
+
+        $invoice = \ksfraser\FrontAccounting\ImportStaging\Models\StagingInvoice::fromArray(
+            array_merge(['source' => $source], (array)$data)
+        );
+
+        $existing = $dao->findBySource($source, $invoice->getSourceInvoiceId());
+        if ($existing) {
+            $data['success'] = true;
+            $data['stagingId'] = $existing->getId();
+            $data['skipped'] = true;
+            return;
+        }
+
+        $id = $dao->insert($invoice);
+        $data['success'] = true;
+        $data['stagingId'] = $id;
+
+        $this->logStaging('invoice', $id, 'staged', $source);
+    }
+
+    private function stageEntityProduct(&$data, string $source, string $tablePrefix): void
+    {
+        require_once dirname(__FILE__) . '/src/DAO/StagingProductDAO.php';
+        require_once dirname(__FILE__) . '/src/Models/StagingProduct.php';
+
+        $dao = new \ksfraser\FrontAccounting\ImportStaging\DAO\StagingProductDAO($tablePrefix, new \ksf_ModulesDAO());
+
+        $product = \ksfraser\FrontAccounting\ImportStaging\Models\StagingProduct::fromArray(
+            array_merge(['source' => $source], (array)$data)
+        );
+
+        $existing = $dao->findBySource($source, $product->getSourceProductId());
+        if ($existing) {
+            $data['success'] = true;
+            $data['stagingId'] = $existing->getId();
+            $data['skipped'] = true;
+            return;
+        }
+
+        $id = $dao->insert($product);
+        $data['success'] = true;
+        $data['stagingId'] = $id;
+
+        $this->logStaging('product', $id, 'staged', $source);
+    }
+
+    private function stageEntityCoupon(&$data, string $source, string $tablePrefix): void
+    {
+        require_once dirname(__FILE__) . '/src/DAO/StagingCouponDAO.php';
+        require_once dirname(__FILE__) . '/src/Models/StagingCoupon.php';
+
+        $dao = new \ksfraser\FrontAccounting\ImportStaging\DAO\StagingCouponDAO($tablePrefix, new \ksf_ModulesDAO());
+
+        $coupon = \ksfraser\FrontAccounting\ImportStaging\Models\StagingCoupon::fromArray(
+            array_merge(['source' => $source], (array)$data)
+        );
+
+        $existing = $dao->findBySource($source, $coupon->getSourceCouponId());
+        if ($existing) {
+            $data['success'] = true;
+            $data['stagingId'] = $existing->getId();
+            $data['skipped'] = true;
+            return;
+        }
+
+        $id = $dao->insert($coupon);
+        $data['success'] = true;
+        $data['stagingId'] = $id;
+
+        $this->logStaging('coupon', $id, 'staged', $source);
+    }
+
+    private function logStaging(string $entityType, int $id, string $action, string $source): void
+    {
+        require_once dirname(__FILE__) . '/src/DAO/StagingLogDAO.php';
+        $logDao = new \ksfraser\FrontAccounting\ImportStaging\DAO\StagingLogDAO(defined('TB_PREF') ? TB_PREF : '0_', new \ksf_ModulesDAO());
+        $logDao->log($entityType, $id, $action, $source);
+    }
+
     private function handleStageTransaction(&$data, $opts, $service)
     {
         $source = $opts['source'] ?? $data['source'] ?? '';

@@ -17,6 +17,8 @@
 │               Data Access Layer (src/DAO/)                    │
 │  DAO classes via ksf_ModulesDAO abstraction                   │
 │  StagingCustomerDAO, StagingTransactionDAO, StagingPaymentDAO │
+│  StagingOrderDAO, StagingInvoiceDAO, StagingProductDAO        │
+│  StagingCouponDAO, StagingPricebookDAO                        │
 │  StagingPaymentMatchDAO, StagingMappingDAO, StagingLogDAO     │
 ├──────────────────────────────────────────────────────────────┤
 │               Infrastructure Layer                            │
@@ -46,7 +48,9 @@
 - Other modules subscribe via hooks or event listeners
 
 ### DTO Pattern
-- `StagingCustomer`, `StagingTransaction`, `StagingMapping`, `StagingPayment`, `StagingPaymentMatch` as data transfer objects
+- `StagingCustomer`, `StagingTransaction`, `StagingMapping`, `StagingPayment`,
+  `StagingPaymentMatch`, `StagingOrder`, `StagingInvoice`, `StagingProduct`,
+  `StagingCoupon`, `StagingPricebook` as data transfer objects
 
 ### Polymorphism over Conditionals
 - Use SRP classes and polymorphism instead of if/then/else/switch
@@ -61,6 +65,10 @@
 | `staging.customer.staged` | Customer record inserted | StagingCustomer |
 | `staging.transaction.staged` | Transaction record inserted | StagingTransaction |
 | `staging.payment.staged` | Payment record inserted | StagingPayment |
+| `staging.order.staged` | Order record inserted | StagingOrder |
+| `staging.invoice.staged` | Invoice record inserted | StagingInvoice |
+| `staging.product.staged` | Product record inserted | StagingProduct |
+| `staging.coupon.staged` | Coupon/discount record inserted | StagingCoupon |
 | `staging.payment.reconciled` | Payment reconciled against FA | StagingPayment + ProcessingResult |
 | `staging.record.validated` | Record validated | Record + ValidationResult |
 | `staging.record.matched` | Match found | Record + MatchResult |
@@ -86,8 +94,10 @@ hook_invoke('ksf_FA_ImportStagingProcessing', 'on', $data, [
      │                                                          │
      ▼                                                          │
 ┌─────────────┐                                                 │
-│  Stage       │  → staging_transactions/staging_customers      │
-│  (insert)    │  → status = 'staged'                           │
+│  Stage       │  → staging_customers/staging_transactions      │
+│  (insert)    │  → staging_orders/staging_invoices             │
+│              │  → staging_products/staging_coupons            │
+│              │  → status = 'staged'                           │
 └──────┬──────┘                                                 │
        │                                                        │
        ▼                                                        │
@@ -112,10 +122,10 @@ hook_invoke('ksf_FA_ImportStagingProcessing', 'on', $data, [
        └──────────────────┼───────────────────────────────────────┘
                           │
                           ▼
-                  ┌─────────────┐
-                  │  Audit       │  → staging_log
-                  │  (log)       │  → All actions recorded
-                  └─────────────┘
+                    ┌─────────────┐
+                    │  Audit       │  → staging_log
+                    │  (log)       │  → All actions recorded
+                    └─────────────┘
 ```
 
 ---
@@ -133,6 +143,10 @@ hook_invoke('ksf_FA_ImportStagingProcessing', 'respondToCapabilityRequest', $dat
 // Staging Operations (via hooks)
 hook_invoke('ksf_FA_ImportStagingProcessing', 'stageTransaction', $data, ['transaction' => [...], 'source' => 'woocommerce']);
 hook_invoke('ksf_FA_ImportStagingProcessing', 'stageCustomer', $data, ['customer' => [...], 'source' => 'square_api']);
+hook_invoke('ksf_FA_ImportStagingProcessing', 'stageOrder', $data, ['order' => [...], 'source' => 'square_api']);
+hook_invoke('ksf_FA_ImportStagingProcessing', 'stageInvoice', $data, ['invoice' => [...], 'source' => 'square_api']);
+hook_invoke('ksf_FA_ImportStagingProcessing', 'stageProduct', $data, ['product' => [...], 'source' => 'square_api']);
+hook_invoke('ksf_FA_ImportStagingProcessing', 'stageCoupon', $data, ['coupon' => [...], 'source' => 'square_api']);
 ```
 
 ### Direct DAO Access (Composer Package)

@@ -238,6 +238,72 @@ staging → matching → FA entity creation across all sources.
 | FR-ISU-021-002 | Carry GL/bank/payment values per source | Must | `src/Config/SourceConfig.php` | UT-ISU-021-002 |
 | FR-ISU-021-003 | Immutable fluent setters (`with*`) | Should | `src/Config/SourceConfig.php` | UT-ISU-021-003 |
 
+### FR-ISU-022: staging_orders table
+
+| ID | Requirement | Priority | Code File(s) | Test |
+|----|-------------|----------|--------------|------|
+| FR-ISU-022-001 | System shall provide unified `staging_orders` table | Must | `src/DAO/StagingOrderDAO.php`, `sql/install.sql` | UT-ISU-022-001 |
+| FR-ISU-022-002 | Normalized common fields (source_order_id, customer_id, location_id, total, date, status) | Must | `src/Models/StagingOrder.php` | UT-ISU-022-002 |
+| FR-ISU-022-003 | `source` column distinguishes origin | Must | `src/Models/StagingOrder.php` | UT-ISU-022-003 |
+| FR-ISU-022-004 | `fa_sales_order_no` column links to FA sales order when matched | Must | `src/Models/StagingOrder.php` | UT-ISU-022-004 |
+
+### FR-ISU-023: staging_invoices table
+
+| ID | Requirement | Priority | Code File(s) | Test |
+|----|-------------|----------|--------------|------|
+| FR-ISU-023-001 | System shall provide unified `staging_invoices` table | Must | `src/DAO/StagingInvoiceDAO.php`, `sql/install.sql` | UT-ISU-023-001 |
+| FR-ISU-023-002 | Normalized common fields (source_invoice_id, customer_id, location_id, total, due_date, status) | Must | `src/Models/StagingInvoice.php` | UT-ISU-023-002 |
+| FR-ISU-023-003 | `source` column distinguishes origin | Must | `src/Models/StagingInvoice.php` | UT-ISU-023-003 |
+| FR-ISU-023-004 | `fa_invoice_no` column links to FA sales invoice when matched | Must | `src/Models/StagingInvoice.php` | UT-ISU-023-004 |
+
+### FR-ISU-024: staging_products table
+
+| ID | Requirement | Priority | Code File(s) | Test |
+|----|-------------|----------|--------------|------|
+| FR-ISU-024-001 | System shall provide unified `staging_products` table | Must | `src/DAO/StagingProductDAO.php`, `sql/install.sql` | UT-ISU-024-001 |
+| FR-ISU-024-002 | Normalized fields (source_product_id, sku, name, category_id, price, type) | Must | `src/Models/StagingProduct.php` | UT-ISU-024-002 |
+| FR-ISU-024-003 | `source` column distinguishes origin | Must | `src/Models/StagingProduct.php` | UT-ISU-024-003 |
+| FR-ISU-024-004 | `fa_stock_id` column links to FA stock_master when created | Must | `src/Models/StagingProduct.php` | UT-ISU-024-004 |
+
+### FR-ISU-025: staging_coupons / staging_discounts table
+
+| ID | Requirement | Priority | Code File(s) | Test |
+|----|-------------|----------|--------------|------|
+| FR-ISU-025-001 | System shall provide `staging_coupons` / `staging_discounts` table | Must | `src/DAO/StagingCouponDAO.php`, `sql/install.sql` | UT-ISU-025-001 |
+| FR-ISU-025-002 | Normalized fields (source_coupon_id, name, discount_type, percentage/amount, duration) | Must | `src/Models/StagingCoupon.php` | UT-ISU-025-002 |
+| FR-ISU-025-003 | `source` column distinguishes origin | Must | `src/Models/StagingCoupon.php` | UT-ISU-025-003 |
+
+### FR-ISU-026: Customer matching UI
+
+| ID | Requirement | Priority | Code File(s) | Test |
+|----|-------------|----------|--------------|------|
+| FR-ISU-026-001 | UI presents unmatched customers with debtor DDL default `--unmatched--` | Must | `pages/customer_match.php` | UAT-ISU-026-001 |
+| FR-ISU-026-002 | UI shows "Match" and "Create" buttons for new customers | Must | `pages/customer_match.php` | UAT-ISU-026-002 |
+| FR-ISU-026-003 | UI defaults DDL to matched debtor when match found | Must | `pages/customer_match.php` | UAT-ISU-026-003 |
+| FR-ISU-026-004 | UI shows only "Unmatch" button when already matched | Must | `pages/customer_match.php` | UAT-ISU-026-004 |
+| FR-ISU-026-005 | "Match" stores mapping (debtor_no → source_customer_id) | Must | `StagingCustomerDAO::setFaDebtorNo()` | UT-ISU-026-005 |
+| FR-ISU-026-006 | "Create" creates FA debtor via CREATE_CUSTOMER hook | Must | `StagingService::createDebtorFromStaged()` | IT-ISU-026-006 |
+
+### FR-ISU-027: Order/Invoice matching UI
+
+| ID | Requirement | Priority | Code File(s) | Test |
+|----|-------------|----------|--------------|------|
+| FR-ISU-027-001 | UI presents unmatched orders/invoices with debtor/branch DDL default `--unmatched--` | Must | `pages/order_match.php`, `pages/invoice_match.php` | UAT-ISU-027-001 |
+| FR-ISU-027-002 | UI shows "Match" and "Create" buttons for new orders/invoices | Must | `pages/order_match.php`, `pages/invoice_match.php` | UAT-ISU-027-002 |
+| FR-ISU-027-003 | UI defaults DDL to matched FA order/invoice when match found | Must | `pages/order_match.php`, `pages/invoice_match.php` | UAT-ISU-027-003 |
+| FR-ISU-027-004 | UI shows only "Unmatch" button when already matched | Must | `pages/order_match.php`, `pages/invoice_match.php` | UAT-ISU-027-004 |
+| FR-ISU-027-005 | Match on customer/branch/line items/date/amount (100% for FA-originated) | Must | `src/Services/MatchingService.php` | UT-ISU-027-005 |
+| FR-ISU-027-006 | "Create" creates FA Sales Order / Sales Invoice from staged record | Must | `ProcessingPipeline` | IT-ISU-027-006 |
+
+### FR-ISU-028: Pricebook configuration
+
+| ID | Requirement | Priority | Code File(s) | Test |
+|----|-------------|----------|--------------|------|
+| FR-ISU-028-001 | System shall provide pricebook configuration table | Must | `src/DAO/StagingPricebookDAO.php`, `sql/install.sql` | UT-ISU-028-001 |
+| FR-ISU-028-002 | Admin selects pricebooks to push to Square (checkbox set) | Must | `pages/admin.php` | UAT-ISU-028-002 |
+| FR-ISU-028-003 | Default pricebook selection | Must | `pages/admin.php` | UAT-ISU-028-003 |
+| FR-ISU-028-004 | Square prices compared against selected pricebooks; mismatches flagged | Must | `src/Services/PriceBookService.php` | UT-ISU-028-004 |
+
 ---
 
 ## 4. Non-Functional Requirements
@@ -266,6 +332,11 @@ staging → matching → FA entity creation across all sources.
 | `staging_transactions` | Unified transaction staging from all sources |
 | `staging_payments` | Unified payment staging from all sources |
 | `staging_line_items` | Line items linked to parent transaction |
+| `staging_orders` | Order staging (Square Order → FA Sales Order candidate) |
+| `staging_invoices` | Invoice staging (Square Invoice → FA Sales Invoice candidate) |
+| `staging_products` | Product staging (Square Catalog → stock_master candidate) |
+| `staging_coupons` | Coupon/Discount staging (Square CatalogDiscount → FA discount candidate) |
+| `staging_pricebooks` | Pricebook configuration (selected pricebooks to push to Square) |
 | `staging_mapping` | Field mapping configuration per source |
 | `staging_log` | Processing audit trail |
 

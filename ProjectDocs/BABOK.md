@@ -221,6 +221,95 @@ undocumented code.
 
 ---
 
+### BR-ISU-008: Customer Staging & Matching UI
+
+**Statement**: The system SHALL stage customers into `staging_customers` and
+provide a review UI where unmatched customers show a debtor DDL (default
+`--unmatched--`) with Match + Create buttons, matched customers default the DDL
+to the matched debtor, and already-matched customers show only an Unmatch button.
+Matches are stored so repeat customers are not re-matched.
+
+**Rationale**: Customers from Square/WooCommerce/PayPal must be linked to FA
+debtors before downstream orders/invoices can be processed.
+
+**Acceptance Criteria**:
+- Customers staged with `source` + `source_customer_id` duplicate detection
+- UI debtor DDL default `--unmatched--` for new customers
+- Match/Create buttons for new customers; Unmatch only when already matched
+- DDL defaults to matched debtor when match found
+- Mapping stored via `fa_debtor_no` (and source-specific mapping table)
+- Each match decision logged in `staging_log`
+
+**Related FRs**: FR-ISU-026-001 through FR-ISU-026-006
+
+---
+
+### BR-ISU-009: Order & Invoice Staging & Matching UI
+
+**Statement**: The system SHALL stage orders and invoices into dedicated staging
+tables (`staging_orders`, `staging_invoices`) with line items, and provide a
+review UI where unmatched records show a debtor/branch DDL with Match + Create
+buttons; matched records default the DDL; already-matched shows only Unmatch.
+FA-originated orders/invoices match 100% on customer/branch/line items/date/
+amount.
+
+**Rationale**: Square website orders and invoices awaiting payment have no
+Payment object and must be importable as FA Sales Order / Sales Invoice
+candidates, later matched to arriving payments.
+
+**Acceptance Criteria**:
+- Orders + line items staged via ISU `stageEntity` hook
+- Invoices staged via ISU `stageEntity` hook
+- Match on customer/branch/line items/date/amount
+- 100% auto-match for FA-originated orders/invoices
+- Create button creates FA Sales Order / Sales Invoice
+- Each match decision logged in `staging_log`
+
+**Related FRs**: FR-ISU-022, FR-ISU-023, FR-ISU-027-001 through FR-ISU-027-006
+
+---
+
+### BR-ISU-010: Product & Coupon/Discount Staging
+
+**Statement**: The system SHALL stage Square Catalog products (not in
+`stock_master`) and coupons/discounts into dedicated staging tables for
+one-at-a-time review and creation.
+
+**Rationale**: Products/discounts existing only in Square must be creatable in
+FA individually with correct category, without losing discount data pending a
+dedicated FA coupon module.
+
+**Acceptance Criteria**:
+- Products staged into `staging_products` via ISU `stageEntity`
+- Coupons/discounts staged into `staging_coupons`/`staging_discounts` via ISU
+- Typed columns preserved alongside `raw_json`
+- UI creates product one at a time with category DDL
+- Create button available when FA discount module ready
+
+**Related FRs**: FR-ISU-024, FR-ISU-025
+
+---
+
+### BR-ISU-011: Pricebook Configuration
+
+**Statement**: The system SHALL provide pricebook configuration (checkbox set of
+pricebooks to push to Square + default pricebook) and flag Square prices that
+do not match selected pricebooks.
+
+**Rationale**: Square accumulates stale price variants; selecting which pricebooks
+to push and deleting non-matching prices keeps Square clean.
+
+**Acceptance Criteria**:
+- Pricebook configuration table exists
+- Admin selects pricebooks to push via checkbox set
+- Default pricebook selection
+- Square prices compared against selected pricebooks; mismatches flagged
+- Option to delete non-matching Square prices
+
+**Related FRs**: FR-ISU-028-001 through FR-ISU-028-004
+
+---
+
 ## 5. Non-Functional Requirements (NFR)
 
 | ID | Requirement | Target |
@@ -255,6 +344,13 @@ undocumented code.
 | UC-ISU-012 | Audit Trail Review | Any staging/processing operation | FA Administrator | FR-ISU-016 |
 | UC-ISU-013 | Schema Upgrade | Module installation/update | System (automatic) | FR-ISU-017 |
 | UC-ISU-014 | Capability Discovery | External module queries ISU | Source Module | FR-ISU-018, FR-ISU-019, FR-ISU-020 |
+| UC-ISU-015 | Stage Order | Source module provides order data | Source Module | FR-ISU-022 |
+| UC-ISU-016 | Stage Invoice | Source module provides invoice data | Source Module | FR-ISU-023 |
+| UC-ISU-017 | Stage Product | Source module provides product data | Source Module | FR-ISU-024 |
+| UC-ISU-018 | Stage Coupon/Discount | Source module provides discount data | Source Module | FR-ISU-025 |
+| UC-ISU-019 | Match Customer | Customer staged, debtor mapping needed | FA Administrator | FR-ISU-026 |
+| UC-ISU-020 | Match Order/Invoice | Order/invoice staged, FA link needed | FA Administrator | FR-ISU-027 |
+| UC-ISU-021 | Configure Pricebook | Admin sets pricebook push selection | FA Administrator | FR-ISU-028 |
 
 ---
 
@@ -415,7 +511,74 @@ undocumented code.
 | FR-ISU-021-002 | Carry GL/bank/payment values per source | Must |
 | FR-ISU-021-003 | Immutable fluent setters (`with*`) | Should |
 
+### FR-ISU-022: staging_orders table
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-ISU-022-001 | System shall provide unified `staging_orders` table | Must |
+| FR-ISU-022-002 | Normalized common order fields | Must |
+| FR-ISU-022-003 | `source` column distinguishes origin | Must |
+| FR-ISU-022-004 | `fa_sales_order_no` links to FA sales order | Must |
+
+### FR-ISU-023: staging_invoices table
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-ISU-023-001 | System shall provide unified `staging_invoices` table | Must |
+| FR-ISU-023-002 | Normalized common invoice fields | Must |
+| FR-ISU-023-003 | `source` column distinguishes origin | Must |
+| FR-ISU-023-004 | `fa_invoice_no` links to FA sales invoice | Must |
+
+### FR-ISU-024: staging_products table
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-ISU-024-001 | System shall provide unified `staging_products` table | Must |
+| FR-ISU-024-002 | Normalized product fields (sku, name, category, price) | Must |
+| FR-ISU-024-003 | `source` column distinguishes origin | Must |
+| FR-ISU-024-004 | `fa_stock_id` links to FA stock_master | Must |
+
+### FR-ISU-025: staging_coupons / staging_discounts table
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-ISU-025-001 | System shall provide `staging_coupons` / `staging_discounts` table | Must |
+| FR-ISU-025-002 | Normalized coupon/discount fields | Must |
+| FR-ISU-025-003 | `source` column distinguishes origin | Must |
+
+### FR-ISU-026: Customer matching UI
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-ISU-026-001 | UI: debtor DDL `--unmatched--`, Match + Create buttons | Must |
+| FR-ISU-026-002 | UI: "Match" and "Create" buttons for new customers | Must |
+| FR-ISU-026-003 | UI: default DDL to matched debtor | Must |
+| FR-ISU-026-004 | UI: only "Unmatch" button when already matched | Must |
+| FR-ISU-026-005 | "Match" stores debtor mapping | Must |
+| FR-ISU-026-006 | "Create" creates FA debtor via CREATE_CUSTOMER | Must |
+
+### FR-ISU-027: Order/Invoice matching UI
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-ISU-027-001 | UI: debtor/branch DDL `--unmatched--`, Match + Create | Must |
+| FR-ISU-027-002 | UI: "Match" and "Create" buttons for orders/invoices | Must |
+| FR-ISU-027-003 | UI: default DDL to matched FA order/invoice | Must |
+| FR-ISU-027-004 | UI: only "Unmatch" button when already matched | Must |
+| FR-ISU-027-005 | Match on customer/branch/line items/date/amount | Must |
+| FR-ISU-027-006 | "Create" creates FA Sales Order / Sales Invoice | Must |
+
+### FR-ISU-028: Pricebook configuration
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-ISU-028-001 | Pricebook configuration table | Must |
+| FR-ISU-028-002 | Admin selects pricebooks to push (checkbox set) | Must |
+| FR-ISU-028-003 | Default pricebook selection | Must |
+| FR-ISU-028-004 | Square prices compared against selected pricebooks | Must |
+
 ---
+
 
 ## 8. Solution Approach
 
@@ -521,9 +684,9 @@ FA Ledger (debtors, invoices, payments)
 
 | Requirement Type | ID Range | Count |
 |------------------|----------|-------|
-| Business Requirements (BR) | BR-ISU-001 to BR-ISU-007 | 7 |
-| Functional Requirements (FR) | FR-ISU-001-001 to FR-ISU-021-003 | ~50 |
-| Use Cases (UC) | UC-ISU-001 to UC-ISU-014 | 14 |
+| Business Requirements (BR) | BR-ISU-001 to BR-ISU-011 | 11 |
+| Functional Requirements (FR) | FR-ISU-001-001 to FR-ISU-028-004 | ~90 |
+| Use Cases (UC) | UC-ISU-001 to UC-ISU-021 | 21 |
 | Non-Functional (NFR) | NFR-ISU-001 to NFR-ISU-009 | 9 |
 
 See **RTM.md** for the full Requirements Traceability Matrix mapping each
