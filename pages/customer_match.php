@@ -36,6 +36,8 @@ use ksfraser\FrontAccounting\Square\Staging\SquareToDtoMapper;
 use ksfraser\FrontAccounting\Square\Staging\IsuStagingGateway;
 use ksfraser\FrontAccounting\ImportStaging\DAO\StagingCustomerDAO;
 use ksfraser\FrontAccounting\ImportStaging\Models\StagingCustomer;
+use ksfraser\FrontAccounting\NativeResponder\Native\FaCustomerNative;
+use ksfraser\FrontAccounting\NativeResponder\Response\ErrorResult;
 $tablePrefix = defined('TB_PREF') ? TB_PREF : '0_';
 
 try {
@@ -70,8 +72,15 @@ if ($action === 'refresh') {
     }
 } elseif ($action === 'match') {
     if ($customerId && $debno > 0) {
-            // Check if debtor exists
-            $debtor = get_customer($debno);
+            // Check if debtor exists via NativeResponder FETCH_CUSTOMER
+            $customerWrapper = new FaCustomerNative();
+            $customerResult = $customerWrapper->dispatch('FETCH_CUSTOMER', [
+                'customer_id' => $debno,
+            ]);
+            $debtor = null;
+            if (!$customerResult instanceof ErrorResult && $customerResult->hasData()) {
+                $debtor = $customerResult->row();
+            }
         if ($debtor) {
             // Update ISP staging record fa_debtor_no
             $sql = "UPDATE {$tablePrefix}staging_customers
@@ -100,9 +109,29 @@ if ($action === 'refresh') {
             $error = _("Staged customer not found.");
         } else {
             $name = $staged->getName() ?: _("Customer ") . $customerId;
-            add_customer($name, '', '', '', '', 0, 0, 0, '', 0, 0, 0, 0, '');
-            $newDebtor = (int)db_insert_id();
-            if ($newDebtor > 0) {
+            // Create debtor via NativeResponder CREATE_CUSTOMER → add_customer()
+            $customerWrapper = new FaCustomerNative();
+            $customerResult = $customerWrapper->dispatch('CREATE_CUSTOMER', [
+                'CustName' => $name,
+                'cust_ref' => '',
+                'address' => '',
+                'tax_id' => '',
+                'curr_code' => '',
+                'dimension_id' => 0,
+                'dimension2_id' => 0,
+                'credit_status' => '0',
+                'payment_terms' => 0,
+                'discount' => 0,
+                'pymt_discount' => 0,
+                'credit_limit' => 0,
+                'sales_type' => 0,
+                'notes' => '',
+            ]);
+            if ($customerResult instanceof ErrorResult) {
+                $error = _("Failed to create debtor: ") . $customerResult->message();
+            } else {
+                $newDebtor = (int)$customerResult->row();
+                if ($newDebtor > 0) {
                 // Update ISP staging record
                 $sql = "UPDATE {$tablePrefix}staging_customers
                         SET fa_debtor_no = ?, status = 'matched'
@@ -120,6 +149,7 @@ if ($action === 'refresh') {
                 $error = _("Failed to create debtor.");
             }
         }
+    }
     } else {
         $error = _("No customer specified.");
     }
