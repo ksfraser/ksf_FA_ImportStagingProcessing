@@ -12,6 +12,11 @@ include_once($path_to_root . "/includes/ui/ui_controls.inc");
 include_once($path_to_root . "/includes/ui/items_cart.inc");
 include_once($path_to_root . "/includes/data_checks.inc");
 
+// NativeResponder autoload for FA-native customer creation
+include_once __DIR__ . "/vendor/autoload.php";
+use ksfraser\FrontAccounting\NativeResponder\Native\FaCustomerNative;
+use ksfraser\FrontAccounting\NativeResponder\Response\ErrorResult;
+
 
 $js = "";
 if ($use_popup_windows)
@@ -85,16 +90,40 @@ if (isset($_POST['AddCustomer'])) {
 	 //display_notification( print_r( $AddCustomerKey . "::" . $_POST["vendor_short_$AddCustomerKey"]  . "::" . $_POST["vendor_long_$AddCustomerKey"], true )  );
 	 $trz = get_transaction($key);
 	 //display_notification( print_r( $trz, true )  );
-	$id = my_add_customer( $trz );
-	if( $id > 0 )
-	{
-		//	display_notification( __FILE__ . "::" . __LINE__ );
-	 	display_notification( "Created Customer ID $id"  );
-	} else
-	{
-		  //  display_notification( __FILE__ . "::" . __LINE__ );
-	 	display_warning( "Created Customer ID $id"  );
-	}
+
+     // Customer creation routed through NativeResponder FaCustomerNative::CREATE_CUSTOMER
+     // (add_customer). Future: pop-up window with suggested debtor/contact info from
+     // E-Transfer memo, then delegate here to create the FA customer.
+     $customerWrapper = new FaCustomerNative();
+     $customerResult = $customerWrapper->dispatch('CREATE_CUSTOMER', [
+         'CustName' => $trz['customer_name'] ?? $trz['name'] ?? 'Unknown Customer',
+         'cust_ref' => $trz['reference'] ?? '',
+         'address' => $trz['address'] ?? '',
+         'tax_id' => '',
+         'curr_code' => '',
+         'dimension_id' => 0,
+         'dimension2_id' => 0,
+         'credit_status' => '0',
+         'payment_terms' => 1,
+         'discount' => 0,
+         'pymt_discount' => 0,
+         'credit_limit' => 0,
+         'sales_type' => 1,
+         'notes' => 'Created from Process Statements (E-Transfer memo) transaction ' . ($key ?? ''),
+     ]);
+
+     if ($customerResult instanceof ErrorResult) {
+         display_warning("Failed to create customer: " . $customerResult->message());
+     } else {
+         $id = (int)$customerResult->row();
+         if( $id > 0 )
+         {
+           display_notification( "Created Customer ID $id"  );
+         } else
+         {
+           display_warning( "Created Customer ID $id"  );
+         }
+     }
 }
 /*----------------------------------------------------------------------------------------------*/
 /*-------------------Add Vendor-----------------------------------------------------------------*/

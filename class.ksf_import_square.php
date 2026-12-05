@@ -1762,10 +1762,14 @@ class ksf_import_square extends generic_fa_interface
 				//display_notification( __FILE__ . "::" . __LINE__ );
 			 	//display_notification( print_r( $_POST['AddCustomer'], true )  );
 			 	//display_notification( print_r( $key . "::" . $_POST["vendor_short_$key"]  . "::" . $_POST["vendor_long_$key"], true )  );
-			 	$trz = $this->getTransaction($key);	//originally get_transaction($key)
+				$trz = $this->getTransaction($key);	//originally get_transaction($key)
 					//also sets this->trz
-				// display_notification( __FILE__ . "::" . __LINE__ );
-				$custid = my_add_customer( $trz );
+				// Customer creation has been moved to ksf_FA_ImportStagingProcessing.
+				// This Square import class no longer creates FA customers directly.
+				// Use the Import Staging Processing module's NativeResponder wrappers
+				// (FaCustomerNative::CREATE_CUSTOMER) or CRM module instead.
+				// $custid = my_add_customer( $trz );  // REMOVED: customer creation is ISP's responsibility
+				$custid = 0;
 				if( $custid > 0 )
 				{
 					      //display_notification( __FILE__ . "::" . __LINE__ );
