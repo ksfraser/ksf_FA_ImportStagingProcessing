@@ -187,6 +187,30 @@ class StagingCustomerDAO implements CustomerRepositoryInterface
     }
 
     /**
+     * Update the fa_debtor_no and status of a staging customer by source + source_customer_id.
+     *
+     * @param string $source
+     * @param string $sourceCustomerId
+     * @param int|null $faDebtorNo
+     * @param string $status
+     * @return bool
+     * @since 2.0.1
+     */
+    public function updateFaDebtorNo(string $source, string $sourceCustomerId, ?int $faDebtorNo, string $status): bool
+    {
+        $sql = "UPDATE {$this->tableName} SET
+            fa_debtor_no = ?, status = ?
+            WHERE source = ? AND source_customer_id = ?";
+        $this->db->query($sql, [
+            $faDebtorNo,
+            $status,
+            $source,
+            $sourceCustomerId,
+        ]);
+        return true;
+    }
+
+    /**
      * Update a staging customer by source + source_customer_id (idempotent upsert).
      *
      * @param StagingCustomer $customer

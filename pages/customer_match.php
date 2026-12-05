@@ -82,11 +82,8 @@ if ($action === 'refresh') {
                 $debtor = $customerResult->row();
             }
         if ($debtor) {
-            // Update ISP staging record fa_debtor_no
-            $sql = "UPDATE {$tablePrefix}staging_customers
-                    SET fa_debtor_no = ?, status = 'matched'
-                    WHERE source = 'square' AND source_customer_id = ?";
-            db_query($sql, [$debno, $customerId]);
+            // Update ISP staging record fa_debtor_no via DAO
+            $stagingDao->updateFaDebtorNo('square', $customerId, $debno, 'matched');
 
             // Store mapping in Square module table
             $mapSql = "INSERT INTO {$tablePrefix}square_customer_mappings (fa_debtor_no, square_customer_id)
@@ -132,17 +129,14 @@ if ($action === 'refresh') {
             } else {
                 $newDebtor = (int)$customerResult->row();
                 if ($newDebtor > 0) {
-                // Update ISP staging record
-                $sql = "UPDATE {$tablePrefix}staging_customers
-                        SET fa_debtor_no = ?, status = 'matched'
-                        WHERE source = 'square' AND source_customer_id = ?";
-                db_query($sql, [$newDebtor, $customerId]);
+                    // Update ISP staging record via DAO
+                    $stagingDao->updateFaDebtorNo('square', $customerId, $newDebtor, 'matched');
 
-                // Store mapping
-                $mapSql = "INSERT INTO {$tablePrefix}square_customer_mappings (fa_debtor_no, square_customer_id)
-                           VALUES (?, ?)
-                           ON DUPLICATE KEY UPDATE fa_debtor_no = VALUES(fa_debtor_no)";
-                db_query($mapSql, [$newDebtor, $customerId]);
+                    // Store mapping in Square module table
+                    $mapSql = "INSERT INTO {$tablePrefix}square_customer_mappings (fa_debtor_no, square_customer_id)
+                               VALUES (?, ?)
+                               ON DUPLICATE KEY UPDATE fa_debtor_no = VALUES(fa_debtor_no)";
+                    db_query($mapSql, [$newDebtor, $customerId]);
 
                 $msg = _("Created debtor #") . $newDebtor . _(" and matched to customer ") . $customerId;
             } else {
@@ -155,10 +149,8 @@ if ($action === 'refresh') {
     }
 } elseif ($action === 'unmatch') {
     if ($customerId) {
-        $sql = "UPDATE {$tablePrefix}staging_customers
-                SET fa_debtor_no = NULL, status = 'staged'
-                WHERE source = 'square' AND source_customer_id = ?";
-        db_query($sql, [$customerId]);
+        // Update ISP staging record via DAO
+        $stagingDao->updateFaDebtorNo('square', $customerId, null, 'staged');
 
         $delSql = "DELETE FROM {$tablePrefix}square_customer_mappings WHERE square_customer_id = ?";
         db_query($delSql, [$customerId]);
