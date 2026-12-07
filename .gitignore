@@ -1,13 +1,3 @@
-/vendor/
-/composer.lock
-.phpunit.cache/
-.idea/
-.vscode/
-*.swp
-phpunit.phar
-/ksf_FA_Customer/
-/ksf_FA_Payment/
-/ksf_FA_RBAC/
-001-*.md
-002-*.md
-CustomerMatching_*.md
+node_modules/
+test-results/
+playwright-report/
