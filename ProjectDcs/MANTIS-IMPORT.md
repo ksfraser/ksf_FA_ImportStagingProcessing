@@ -1204,3 +1204,12 @@ Mantis source link and points back to this import log.
 | [#0003258](https://fhsws002.ksfraser.com/infra/software-devel/mantis/view.php?id=3258) | BR | [`BR-ISP-050-import-squareup-transactions-process-transactions-customer-d.md`](BR-ISP-050-import-squareup-transactions-process-transactions-customer-d.md) |
 | [#0003263](https://fhsws002.ksfraser.com/infra/software-devel/mantis/view.php?id=3263) | BR | [`BR-ISP-051-import-squareup-process-transactions-returns.md`](BR-ISP-051-import-squareup-process-transactions-returns.md) |
 | [#0003278](https://fhsws002.ksfraser.com/infra/software-devel/mantis/view.php?id=3278) | BR | [`BR-ISP-052-bank-import-todos.md`](BR-ISP-052-bank-import-todos.md) |
+
+## Archive / merges
+
+- `BR-ISP-049` archived and merged into `BR-ISP-048` (duplicate/subset).
+- `BR-ISP-043` archived and merged into `BR-ISP-041` (duplicate/subset).
+- `BR-ISP-047` archived and merged into `BR-ISP-031` (duplicate/subset).
+- `BR-ISP-046` archived and merged into `BR-ISP-036` (duplicate/subset).
+- `BR-ISP-030` archived and merged into `BR-ISP-008` (duplicate/subset).
+- `FR-ISP-005-006` archived and merged into `FR-ISP-005-005` (duplicate/subset).

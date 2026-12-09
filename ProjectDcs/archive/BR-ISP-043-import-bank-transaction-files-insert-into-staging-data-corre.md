@@ -1,3 +1,5 @@
+> **ARCHIVED — merged into [BR-ISP-041](ksf_FA_ImportStagingProcessing/ProjectDcs/BR-ISP-041-import-bank-transaction-files-insert-into-staging-data-corre.md).** Duplicate/subset; see the canonical doc. Do not edit.
+
 # BR-ISP-043 — Import Bank Transaction Files - Insert Into Staging - Data Correction - SIMPLII
 
 @BABOK Related: BABOK 7.2 (Requirements Analysis) — imported from Mantis #0003178

@@ -1,3 +1,5 @@
+> **ARCHIVED — merged into [BR-ISP-031](ksf_FA_ImportStagingProcessing/ProjectDcs/BR-ISP-031-import-squareup-into-frontaccounting-config.md).** Duplicate/subset; see the canonical doc. Do not edit.
+
 # BR-ISP-047 — Import SquareUp into FrontAccounting - CONFIG GUI
 
 @BABOK Related: BABOK 7.2 (Requirements Analysis) — imported from Mantis #0003243

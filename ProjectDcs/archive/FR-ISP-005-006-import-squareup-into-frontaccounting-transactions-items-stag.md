@@ -1,3 +1,5 @@
+> **ARCHIVED — merged into [FR-ISP-005-005](ksf_FA_ImportStagingProcessing/ProjectDcs/FR-ISP-005-005-import-squareup-into-frontaccounting-transactions-items-stag.md).** Duplicate/subset; see the canonical doc. Do not edit.
+
 # FR-ISP-005-006 — Import SquareUp into FrontAccounting - Transactions - ITEMS Staging Table - Model - default customer
 
 @BABOK Related: BR-ISP-005; parent FR #0003073 — imported from Mantis #0003078

@@ -1,3 +1,5 @@
+> **ARCHIVED — merged into [BR-ISP-036](ksf_FA_ImportStagingProcessing/ProjectDcs/BR-ISP-036-import-squareup-into-frontaccounting-config-default-customer.md).** Duplicate/subset; see the canonical doc. Do not edit.
+
 # BR-ISP-046 — Import SquareUp - Transactions - CONFIG Default Customer
 
 @BABOK Related: BABOK 7.2 (Requirements Analysis) — imported from Mantis #0003238

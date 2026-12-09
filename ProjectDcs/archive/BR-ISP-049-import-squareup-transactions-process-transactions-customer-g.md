@@ -1,3 +1,5 @@
+> **ARCHIVED — merged into [BR-ISP-048](ksf_FA_ImportStagingProcessing/ProjectDcs/BR-ISP-048-import-squareup-transactions-process-transactions-customer.md).** Duplicate/subset; see the canonical doc. Do not edit.
+
 # BR-ISP-049 — Import SquareUp - Transactions - Process Transactions - Customer - GUI
 
 @BABOK Related: BABOK 7.2 (Requirements Analysis) — imported from Mantis #0003253
