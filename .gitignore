@@ -2,3 +2,5 @@ node_modules/
 test-results/
 playwright-report/
 /vendor/
+.phpunit.cache/
+.phpunit.result.cache
